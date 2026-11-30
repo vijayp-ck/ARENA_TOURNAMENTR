@@ -1,0 +1,20 @@
+{
+  "FileVersion": 3,
+  "FriendlyName": "Arena League",
+  "Description": "Optional read-only Unreal Editor bridge for Arena League tournament snapshots and local dashboard commands.",
+  "Category": "Editor",
+  "CreatedBy": "Arena League",
+  "Version": "0.1.0",
+  "EngineVersion": "5.9.0",
+  "EnabledByDefault": false,
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "IsExperimentalVersion": true,
+  "Modules": [
+    {
+      "Name": "ArenaLeague",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

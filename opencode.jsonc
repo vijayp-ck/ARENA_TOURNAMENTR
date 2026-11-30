@@ -1,0 +1,106 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/big-pickle",
+  "small_model": "opencode/big-pickle",
+  "default_agent": "build",
+  "share": "manual",
+  "autoupdate": false,
+  "instructions": ["AGENTS.md"],
+  "skills": {
+    "paths": [".opencode/skills"]
+  },
+  "agent": {
+    "build": {
+      "model": "opencode/big-pickle",
+      "description": "Implements ARENA LEAGUE changes with strict TypeScript and required checks.",
+      "permission": {
+        "bash": {
+          "*": "ask",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "npm run lint": "allow",
+          "npm run typecheck": "allow",
+          "npm run test": "allow",
+          "npm run build": "allow",
+          "npm run mcp:check": "allow",
+          "npm run verify": "allow",
+          "git push*": "deny",
+          "git reset --hard*": "deny",
+          "rm *": "deny"
+        }
+      }
+    },
+    "plan": {
+      "model": "opencode/big-pickle",
+      "description": "Read-only planning agent for ARENA LEAGUE architecture and implementation.",
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "ask",
+          "git status*": "allow",
+          "git diff*": "allow"
+        }
+      }
+    },
+    "general": {
+      "model": "opencode/big-pickle",
+      "description": "General-purpose subagent for ARENA LEAGUE research and multi-step work.",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "ask",
+          "git push*": "deny",
+          "git reset --hard*": "deny"
+        }
+      }
+    }
+  },
+  "plugin": ["./.opencode/plugins/arena.js"],
+  "mcp": {
+    "arena": {
+      "type": "local",
+      "command": ["npm", "run", "mcp:start"],
+      "enabled": true
+    }
+  },
+  "permission": {
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "webfetch": "allow",
+    "websearch": "allow",
+    "edit": "allow",
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git add *": "allow",
+      "npm run lint": "allow",
+      "npm run typecheck": "allow",
+      "npm run test": "allow",
+      "npm run build": "allow",
+      "npm run mcp:check": "allow",
+      "npm run verify": "allow",
+      "npx vitest*": "allow",
+      "npx tsc*": "allow",
+      "git commit*": "ask",
+      "git push*": "deny",
+      "git reset --hard*": "deny",
+      "rm *": "deny",
+      "Remove-Item *": "deny"
+    },
+    "external_directory": {
+      "*": "allow"
+    }
+  },
+  "formatter": false,
+  "compaction": {
+    "auto": true,
+    "tail_turns": 12
+  },
+  "tool_output": {
+    "max_lines": 240,
+    "max_bytes": 16384
+  }
+}

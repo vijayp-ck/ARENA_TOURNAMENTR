@@ -1,0 +1,40 @@
+flowchart TD
+  Inputs["FixtureTeam[] + FixtureOptions<br/>tournamentId, format, options"]
+  Validate["fixture-validation.ts<br/>validateFixtureRequest"]
+  Valid{"Valid request?"}
+  Errors["errors / warnings<br/>no fixture mutation"]
+
+  Helpers["fixture-helpers.ts<br/>seedTeams, bracket sizing,<br/>labels, scheduling"]
+  SE["single-elimination.ts<br/>byes, third place"]
+  DE["double-elimination.ts<br/>winners, losers, reset"]
+  RR["round-robin.ts<br/>circle method, home/away"]
+  GS["group-stage.ts<br/>groups and qualifiers"]
+  KO["knockout.ts<br/>bracket and qualifier resolution"]
+
+  Result["FixtureGenerationResult<br/>matches, groupIds, byeTeams, warnings"]
+  IDs["Deterministic match IDs<br/>idempotent regeneration"]
+  Apply["bracket-advancement.ts<br/>applyFixtureResult / applyWalkover"]
+  Check["Validate negative scores,<br/>participant, score/winner agreement"]
+  Copy["Immutable advancement<br/>copy matches, set winner,<br/>place winner and loser"]
+  StandingInput["Verified matches"]
+  Standings["standings.ts<br/>points, streaks, tie-breakers,<br/>independent group ranking"]
+
+  Inputs --> Validate
+  Validate --> Valid
+  Valid -- No --> Errors
+  Valid -- Yes --> Helpers
+  Helpers --> SE
+  Helpers --> DE
+  Helpers --> RR
+  Helpers --> GS
+  SE --> Result
+  DE --> Result
+  RR --> Result
+  GS --> KO
+  KO --> Result
+  Result --> IDs
+  Result --> Apply
+  Apply --> Check
+  Check --> Copy
+  Copy --> StandingInput
+  StandingInput --> Standings
