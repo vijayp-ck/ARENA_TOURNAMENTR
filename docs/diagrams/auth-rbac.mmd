@@ -1,0 +1,44 @@
+flowchart LR
+  subgraph Roles["Six roles"]
+    SA["super_admin"]
+    TA["tournament_admin"]
+    MO["match_official"]
+    TM["team_manager"]
+    PL["player"]
+    PU["public"]
+  end
+
+  subgraph Gates["Authorization gates"]
+    UI["Role-aware UI<br/>presentation only"]
+    Boundary["Zod + RPC checks<br/>authenticated context"]
+    RLS["Supabase RLS<br/>role, visibility, ownership, assignment"]
+    Audit["AuditLog<br/>sensitive decisions"]
+  end
+
+  subgraph Resources["Protected resources"]
+    PublicData["Published tournaments,<br/>brackets, standings"]
+    PrivateData["Private tournaments,<br/>registrations, results"]
+    AdminOps["User/role management,<br/>fixture publication"]
+  end
+
+  PU --> UI
+  PL --> UI
+  TM --> UI
+  MO --> UI
+  TA --> UI
+  SA --> UI
+
+  UI --> Boundary
+  Boundary --> RLS
+
+  PU -. "read only" .-> PublicData
+  PL -. "own profile/team" .-> PrivateData
+  TM -. "owned teams" .-> PrivateData
+  MO -. "assigned matches" .-> PrivateData
+  TA -. "assigned tournaments" .-> PrivateData
+  SA -. "platform scope" .-> AdminOps
+
+  RLS --> PublicData
+  RLS --> PrivateData
+  RLS --> AdminOps
+  Boundary --> Audit

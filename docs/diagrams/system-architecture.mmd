@@ -1,0 +1,53 @@
+flowchart LR
+  subgraph Client["Web client"]
+    UI["React 18 UI<br/>React Router, Tailwind, Lucide"]
+    Query["TanStack Query<br/>cache and server state"]
+    Forms["React Hook Form + Zod<br/>boundary validation"]
+  end
+
+  subgraph Domain["Pure domain core"]
+    Fixtures["Fixture engine<br/>src/modules/tournament"]
+    Standings["Standings<br/>src/modules/standings/standings.ts"]
+    Types["Shared domain types<br/>src/types/domain.ts"]
+  end
+
+  subgraph Adapters["Data adapters"]
+    Local["localStorage adapter<br/>synthetic demo data"]
+    SupabaseClient["Supabase client<br/>VITE_DATA_MODE=supabase"]
+  end
+
+  subgraph Server["Supabase target"]
+    RPC["RPC functions<br/>transactional operations"]
+    RLS["RLS policies<br/>role and ownership checks"]
+    PG[("PostgreSQL<br/>persistent data")]
+  end
+
+  subgraph Agents["Agent tooling"]
+    MCP["Read-only MCP server<br/>@modelcontextprotocol/sdk"]
+    OpenCode["OpenCode 1.19.5<br/>V1 canonical config"]
+    Sync["sync-agents.ts<br/>npm run sync:agents"]
+    Claude["Generated Claude compatibility<br/>UNVERIFIED"]
+  end
+
+  UE["Optional Unreal Engine 5.9 extension<br/>separate module"]
+
+  UI --> Query
+  UI --> Forms
+  Query --> Local
+  Query --> SupabaseClient
+  Forms --> Fixtures
+  Query --> Fixtures
+  Query --> Standings
+  Types --> Fixtures
+  Types --> Standings
+  SupabaseClient --> RPC
+  RPC --> RLS
+  RLS --> PG
+  Local -. "default demo mode" .-> Types
+  MCP --> Fixtures
+  MCP --> Standings
+  MCP -. "read-only inspection" .-> Local
+  OpenCode --> MCP
+  OpenCode --> Sync
+  Sync --> Claude
+  UE -. "not required by web app" .-> UI

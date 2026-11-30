@@ -1,0 +1,36 @@
+sequenceDiagram
+  actor User
+  participant UI as React UI
+  participant Forms as React Hook Form + Zod
+  participant Adapter as Data adapter
+  participant Engine as Pure domain core
+  participant Local as localStorage (local mode)
+  participant RPC as Supabase RPC + RLS (supabase mode)
+  participant DB as PostgreSQL
+  participant MCP as Read-only MCP server
+
+  User->>UI: Configure tournament or submit result
+  UI->>Forms: Collect and validate input
+  Forms-->>UI: Typed request or field errors
+
+  alt VITE_DATA_MODE=local
+    UI->>Adapter: Logical command
+    Adapter->>Local: Read/write synthetic snapshot
+    Local-->>Adapter: Snapshot data
+  else VITE_DATA_MODE=supabase
+    UI->>Adapter: Logical command
+    Adapter->>Engine: Generate fixtures, apply result, or calculate standings
+    Engine-->>Adapter: Deterministic result, errors, warnings
+    Adapter->>RPC: Authorized RPC with authenticated context
+    RPC->>RPC: Check role, scope, RLS
+    RPC->>DB: Atomic write when authorized
+    DB-->>RPC: Persisted rows
+    RPC-->>Adapter: Command result
+  end
+
+  Adapter-->>UI: Result or structured error
+  UI->>UI: Invalidate TanStack Query cache and rerender
+
+  MCP->>Engine: generate_fixtures / calculate_standings
+  Engine-->>MCP: Pure result
+  MCP-->>MCP: Read only; no SQL and no writes
